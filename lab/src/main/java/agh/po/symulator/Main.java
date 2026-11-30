@@ -27,7 +27,7 @@ public class Main {
         System.out.println("Stan sprzęgła: " + sprzęgło.getStanSprzęgła());
 
         samochód.wyłącz();
-
+//
         System.out.println("Po wyłączeniu - obroty: " + silnik.getObroty());
         System.out.println("Po wyłączeniu - bieg: " + skrzynia.getAktualnyBieg());
     }
