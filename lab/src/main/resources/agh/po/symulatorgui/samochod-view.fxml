@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml">
+
+    <top>
+        <HBox spacing="15" alignment="CENTER_LEFT"
+              style="-fx-padding: 10;">
+            <Label text="Wybierz samochód:"/>
+            <ComboBox fx:id="carComboBox" prefWidth="200"/>
+        </HBox>
+    </top>
+
+    <left>
+        <ScrollPane fitToWidth="true" prefWidth="320">
+            <VBox spacing="10" style="-fx-padding: 10;">
+
+                <TitledPane text="Samochód">
+                    <VBox spacing="10">
+                        <GridPane hgap="10" vgap="5">
+                            <Label text="Model:" GridPane.rowIndex="0"/>
+                            <TextField fx:id="modelTextField" editable="false"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                            <Label text="Nr rejestracyjny:" GridPane.rowIndex="1"/>
+                            <TextField fx:id="registrationTextField" editable="false"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                            <Label text="Waga [kg]:" GridPane.rowIndex="2"/>
+                            <TextField fx:id="weightTextField" editable="false"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                            <Label text="Prędkość [km/h]:" GridPane.rowIndex="3"/>
+                            <TextField fx:id="speedTextField" text="0" editable="false"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                            <Label text="Stan:" GridPane.rowIndex="4"/>
+                            <TextField fx:id="statusTextField" text="Wyłączony" editable="false"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        </GridPane>
+
+                        <HBox spacing="10">
+                            <Button fx:id="startButton" text="Włącz"/>
+                            <Button fx:id="stopButton" text="Wyłącz"/>
+                        </HBox>
+                    </VBox>
+                </TitledPane>
+
+                <TitledPane text="Silnik">
+                    <VBox spacing="10">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Obroty:"/>
+                            <TextField fx:id="rpmTextField" text="0" editable="false"/>
+                        </HBox>
+                        <HBox spacing="10">
+                            <Button fx:id="accelerateButton" text="Dodaj gazu"/>
+                            <Button fx:id="decelerateButton" text="Ujmij gazu"/>
+                        </HBox>
+                    </VBox>
+                </TitledPane>
+
+                <TitledPane text="Skrzynia biegów">
+                    <VBox spacing="10">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Bieg:"/>
+                            <TextField fx:id="gearTextField" text="0" editable="false"/>
+                        </HBox>
+                        <HBox spacing="10">
+                            <Button fx:id="gearUpButton" text="Bieg +"/>
+                            <Button fx:id="gearDownButton" text="Bieg -"/>
+                        </HBox>
+                    </VBox>
+                </TitledPane>
+
+                <TitledPane text="Sprzęgło">
+                    <VBox spacing="10">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Stan:"/>
+                            <TextField fx:id="clutchTextField" text="Zwolnione" editable="false"/>
+                        </HBox>
+                        <HBox spacing="10">
+                            <Button fx:id="pressClutchButton" text="Wciśnij"/>
+                            <Button fx:id="releaseClutchButton" text="Zwolnij"/>
+                        </HBox>
+                    </VBox>
+                </TitledPane>
+
+            </VBox>
+        </ScrollPane>
+    </left>
+
+    <center>
+        <AnchorPane fx:id="mapPane"
+                    style="-fx-background-color: lightgreen;">
+
+            <ImageView fx:id="carImageView"
+                       fitWidth="40" fitHeight="28"
+                       preserveRatio="true"
+                       layoutX="50" layoutY="50">
+                <image>
+                    <Image url="@/images/car.png"/>
+                </image>
+            </ImageView>
+
+        </AnchorPane>
+    </center>
+
+</BorderPane>
