@@ -5,7 +5,8 @@
 <?import javafx.scene.image.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml">
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="agh.po.symulatorgui.SamochodController">
 
     <top>
         <HBox spacing="15" alignment="CENTER_LEFT"
@@ -44,8 +45,10 @@
                         </GridPane>
 
                         <HBox spacing="10">
-                            <Button fx:id="startButton" text="Włącz"/>
-                            <Button fx:id="stopButton" text="Wyłącz"/>
+                            <Button fx:id="startButton" text="Włącz"
+                                    onAction="#onStartButton"/>
+                            <Button fx:id="stopButton" text="Wyłącz"
+                                    onAction="#onStopButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -57,8 +60,10 @@
                             <TextField fx:id="rpmTextField" text="0" editable="false"/>
                         </HBox>
                         <HBox spacing="10">
-                            <Button fx:id="accelerateButton" text="Dodaj gazu"/>
-                            <Button fx:id="decelerateButton" text="Ujmij gazu"/>
+                            <Button fx:id="accelerateButton" text="Dodaj gazu"
+                                    onAction="#onAccelerateButton"/>
+                            <Button fx:id="decelerateButton" text="Ujmij gazu"
+                                    onAction="#onDecelerateButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -70,8 +75,10 @@
                             <TextField fx:id="gearTextField" text="0" editable="false"/>
                         </HBox>
                         <HBox spacing="10">
-                            <Button fx:id="gearUpButton" text="Bieg +"/>
-                            <Button fx:id="gearDownButton" text="Bieg -"/>
+                            <Button fx:id="gearUpButton" text="Bieg +"
+                                    onAction="#onGearUpButton"/>
+                            <Button fx:id="gearDownButton" text="Bieg -"
+                                    onAction="#onGearDownButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -83,8 +90,10 @@
                             <TextField fx:id="clutchTextField" text="Zwolnione" editable="false"/>
                         </HBox>
                         <HBox spacing="10">
-                            <Button fx:id="pressClutchButton" text="Wciśnij"/>
-                            <Button fx:id="releaseClutchButton" text="Zwolnij"/>
+                            <Button fx:id="pressClutchButton" text="Wciśnij"
+                                    onAction="#onPressClutchButton"/>
+                            <Button fx:id="releaseClutchButton" text="Zwolnij"
+                                    onAction="#onReleaseClutchButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
