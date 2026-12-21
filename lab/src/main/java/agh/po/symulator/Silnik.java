@@ -1,6 +1,6 @@
 package agh.po.symulator;
 
-public class Silnik extends Komponent{
+public class Silnik extends Komponent {
     private int maxObroty = 6000;
     private int obroty = 0;
 
@@ -26,8 +26,9 @@ public class Silnik extends Komponent{
     }
 
     public Silnik() {
-
+        super("BMW TwinPower Turbo", 35000, 180);
     }
+
     public void zwiększObroty(int ile) {
         obroty += ile;
 
@@ -42,6 +43,5 @@ public class Silnik extends Komponent{
         if (obroty < 0) {
             obroty = 0;
         }
-
     }
 }

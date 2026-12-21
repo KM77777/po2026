@@ -5,6 +5,10 @@ public class Samochód {
     private final SkrzyniaBiegów skrzynia;
     private final Pozycja pozycja;
 
+    private String model;
+    private String numerRejestracyjny;
+    private double waga;
+
     public Samochód(Silnik silnik, SkrzyniaBiegów skrzynia, Pozycja pozycja) {
         this.silnik = silnik;
         this.skrzynia = skrzynia;
@@ -13,6 +17,30 @@ public class Samochód {
 
     public Samochód() {
         this(new Silnik(), new SkrzyniaBiegów(), new Pozycja());
+    }
+
+    public Samochód(String model, String numerRejestracyjny, double waga) {
+        this();
+        this.model = model;
+        this.numerRejestracyjny = numerRejestracyjny;
+        this.waga = waga;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public String getNumerRejestracyjny() {
+        return numerRejestracyjny;
+    }
+
+    public double getWaga() {
+        return waga;
+    }
+
+    @Override
+    public String toString() {
+        return model + " - " + numerRejestracyjny;
     }
 
     public void włącz() {
@@ -46,6 +74,18 @@ public class Samochód {
                 skrzynia.getSprzęgło().isStanSprzęgła(),
                 pozycja.getPozycja()
         );
+    }
+
+    public Silnik getSilnik() {
+        return silnik;
+    }
+
+    public SkrzyniaBiegów getSkrzynia() {
+        return skrzynia;
+    }
+
+    public Pozycja getPozycja() {
+        return pozycja;
     }
 
     public static void main(String[] args) {
