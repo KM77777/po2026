@@ -13,6 +13,9 @@
               style="-fx-padding: 10;">
             <Label text="Wybierz samochód:"/>
             <ComboBox fx:id="carComboBox" prefWidth="200"/>
+            <Button fx:id="addCarButton"
+                    text="Dodaj nowy"
+                    onAction="#onAddCarButton"/>
         </HBox>
     </top>
 
@@ -163,7 +166,7 @@
             <ImageView fx:id="carImageView"
                        fitWidth="40" fitHeight="28"
                        preserveRatio="true"
-                       layoutX="50" layoutY="50">
+                       layoutX="0" layoutY="0">
                 <image>
                     <Image url="@/images/car.png"/>
                 </image>

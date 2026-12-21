@@ -29,6 +29,11 @@ public class Silnik extends Komponent {
         super("BMW TwinPower Turbo", 35000, 180);
     }
 
+    public Silnik(String nazwa, int waga, double cena, int maxObroty) {
+        super(nazwa, cena, waga);
+        this.maxObroty = maxObroty;
+    }
+
     public void zwiększObroty(int ile) {
         obroty += ile;
 

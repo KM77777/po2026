@@ -1,18 +1,26 @@
 package agh.po.symulatorgui;
 
 import agh.po.symulator.Komponent;
+import agh.po.symulator.Pozycja;
 import agh.po.symulator.Samochód;
+import agh.po.symulator.SamochodListener;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
 
-public class SamochodController {
+import java.io.IOException;
+
+public class SamochodController implements SamochodListener {
 
     private Samochód samochod;
 
@@ -20,6 +28,7 @@ public class SamochodController {
             FXCollections.observableArrayList();
 
     @FXML private ComboBox<Samochód> carComboBox;
+    @FXML private Button addCarButton;
 
     @FXML private TextField modelTextField;
     @FXML private TextField registrationTextField;
@@ -61,64 +70,108 @@ public class SamochodController {
         samochody.add(new Samochód("BMW M8", "KR 54321", 1900));
 
         carComboBox.setItems(samochody);
-        carComboBox.getSelectionModel().selectFirst();
 
-        samochod = carComboBox.getSelectionModel().getSelectedItem();
+        carComboBox.setOnAction(event ->
+                ustawAktywny(carComboBox.getSelectionModel().getSelectedItem()));
+
+        carComboBox.getSelectionModel().selectFirst();
+        ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
+
+        mapPane.setOnMouseClicked(event -> {
+            Pozycja cel = new Pozycja(event.getX(), event.getY());
+            samochod.jedźDo(cel);
+        });
+    }
+
+    private void ustawAktywny(Samochód nowy) {
+        if (nowy == null || samochod == nowy) {
+            return;
+        }
+
+        if (samochod != null) {
+            samochod.removeListener(this);
+        }
+
+        samochod = nowy;
+        samochod.addListener(this);
 
         refresh();
+    }
 
-        carComboBox.setOnAction(event -> {
-            samochod = carComboBox.getSelectionModel().getSelectedItem();
-            refresh();
-        });
+    @FXML
+    private void onAddCarButton() throws IOException {
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("dodaj-samochod-view.fxml")
+        );
+
+        Stage stage = new Stage();
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+
+        DodajSamochodController controller = loader.getController();
+        controller.setMainController(this);
+
+        stage.show();
+    }
+
+    public void dodajSamochod(Samochód nowy) {
+        samochody.add(nowy);
+        carComboBox.getSelectionModel().select(nowy);
+        ustawAktywny(nowy);
+    }
+
+    public boolean czyIstniejeRejestracja(String numerRejestracyjny) {
+        for (Samochód auto : samochody) {
+            if (auto.getNumerRejestracyjny()
+                    .equalsIgnoreCase(numerRejestracyjny)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public void update() {
+        Platform.runLater(() -> refresh());
     }
 
     @FXML
     private void onStartButton() {
         samochod.włącz();
-        refresh();
     }
 
     @FXML
     private void onStopButton() {
         samochod.wyłącz();
-        refresh();
     }
 
     @FXML
     private void onAccelerateButton() {
-        if (samochod.getSilnik().getObroty() > 0) {
-            samochod.getSilnik().zwiększObroty(500);
-            refresh();
-        }
+        samochod.dodajGazu();
     }
 
     @FXML
     private void onDecelerateButton() {
-        if (samochod.getSilnik().getObroty() > 0) {
-            samochod.getSilnik().zmniejszObroty(500);
-            refresh();
-        }
+        samochod.ujmijGazu();
     }
 
     @FXML
     private void onGearUpButton() {
         try {
-            samochod.getSkrzynia().zwiększBieg();
+            samochod.zwiększBieg();
         } catch (IllegalStateException e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     @FXML
     private void onGearDownButton() {
         try {
-            samochod.getSkrzynia().zmniejszBieg();
+            samochod.zmniejszBieg();
         } catch (IllegalStateException e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     private void pokazBlad(String wiadomosc) {
@@ -131,14 +184,12 @@ public class SamochodController {
 
     @FXML
     private void onPressClutchButton() {
-        samochod.getSkrzynia().getSprzęgło().wciśnij();
-        refresh();
+        samochod.wciśnijSprzęgło();
     }
 
     @FXML
     private void onReleaseClutchButton() {
-        samochod.getSkrzynia().getSprzęgło().zwolnij();
-        refresh();
+        samochod.zwolnijSprzęgło();
     }
 
     private void wyswietlKomponent(Komponent komponent,
