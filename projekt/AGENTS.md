@@ -32,10 +32,11 @@ W razie sprzeczności wymagania prowadzącego mają pierwszeństwo.
 - Nie wprowadzaj zmian niezwiązanych z aktualnym zadaniem.
 - Nie twórz osobnego repozytorium projektu.
 
-## 4. Planowane technologie
+## 4. Technologie Mini SIEM
 
-- Java 21.
-- JavaFX.
+- Java 27.
+- JavaFX (prowadzący nie wymaga GUI, ale w Mini SIEM pozostajemy przy JavaFX).
+- SQLite przez JDBC ze sterownikiem Xerial.
 - Maven.
 - JUnit 5.
 - PlantUML.
@@ -43,20 +44,43 @@ W razie sprzeczności wymagania prowadzącego mają pierwszeństwo.
 Nie dodawaj nowych bibliotek, frameworków ani technologii
 bez uzasadnienia i uzgodnienia z autorami.
 
-## 5. Zasady programowania
+## 5. Zasady programowania i kryteria oceny
+
+### Wymagania obowiązkowe
 
 - Przestrzegaj zasad programowania obiektowego.
 - Stosuj zasady SOLID, KISS i DRY.
-- Stosuj enkapsulację, abstrakcję i polimorfizm tam,
-  gdzie mają uzasadnienie.
+- Stosuj abstrakcję i polimorfizm tam, gdzie mają uzasadnienie.
 - Preferuj kompozycję nad nieuzasadnionym dziedziczeniem.
-- Rozdzielaj logikę biznesową od interfejsu graficznego.
-- Twórz klasy o jasno określonej odpowiedzialności.
-- Stosuj czytelne nazwy klas, metod i zmiennych.
-- Nazwy elementów kodu zapisuj w języku angielskim.
+- Zachowaj podział MVC. Widoki i kontrolery należą do `presentation.javafx`.
+  Pakiety `domain` i `application` muszą pozostać niezależne od prezentacji,
+  aby można było zastąpić GUI interfejsem tekstowym bez zmian w modelu.
+- Model musi zawierać co najmniej cztery powiązane ze sobą klasy.
+- Przydzielaj klasom jasne odpowiedzialności i według nich grupuj kod
+  w pakiety zgodnie z [architekturą projektu](docs/architektura.md).
+- Przestrzegaj enkapsulacji. Domyślnie deklaruj pola jako `private`.
+  Udostępniaj dane przez gettery lub inne metody dostępowe, w tym
+  akcesory rekordów. Unikaj zbędnych setterów.
+- W modelu klient–dostawca określaj kontrakt metody, w tym wymagania
+  wobec argumentów, wynik, skutki uboczne i sposób sygnalizowania błędów.
+  Waliduj dane i chroń niezmienniki obiektów przy tworzeniu i zmianie stanu.
+  Stosuj metody fabrykujące i wzorzec Factory tam, gdzie jest to uzasadnione.
+- Stosuj znaczące angielskie nazwy. Klasy i interfejsy zapisuj w `PascalCase`,
+  metody i zmienne w `camelCase`, a nazwy pakietów małymi literami.
 - Dokumentację projektową zapisuj w języku polskim.
 - Unikaj niepotrzebnego komplikowania architektury.
 - Obsługuj błędy i niepoprawne dane wejściowe.
+
+### Elementy dodatkowo punktowane
+
+- Uzasadnione zastosowanie wzorców projektowych.
+- Preferowanie interfejsów nad konkretnymi implementacjami.
+- Operacje I/O, wielowątkowość, synchronizacja między wątkami
+  oraz wykorzystanie kolekcji.
+
+Nie dodawaj wzorców, interfejsów ani klas wyłącznie dla punktów.
+Zachowaj rozwiązania wynikające z wymagań i zatwierdzonych
+[decyzji technicznych](docs/decyzje-techniczne.md).
 
 ## 6. Diagramy UML
 
@@ -67,8 +91,12 @@ Obowiązuje kolejność projektowania:
 
 1. Diagram przypadków użycia.
 2. Diagramy sekwencji.
-3. Diagram klas.
-4. Diagram obiektów (opcjonalnie).
+3. Diagram klas (wymagany).
+4. Diagram obiektów (zalecany przez prowadzącego, zaplanowany w Mini SIEM).
+
+Diagram obiektów przygotuj w PlantUML jako `04-diagram-obiektow.puml`.
+Pokaż stan obiektów i ich powiązania w wybranym momencie konkretnego
+scenariusza zgodnie z diagramem klas.
 
 Diagramy powinny powstawać przed implementacją.
 
@@ -79,9 +107,29 @@ Aktualizuj diagramy, gdy zmienia się architektura projektu.
 
 Nie eksportuj diagramów do plików PNG ani SVG w repozytorium.
 
+### Metodyka projektowania UML
+
+- Uwzględniaj metodykę prowadzącego zawartą w dokumencie
+  Metodyka-UML-Biblioteka-2026.pdf.
+- Wykorzystuj istniejące szablony PlantUML.
+- Grupuj powiązane przypadki użycia w podpakiety.
+- Stosuj left to right direction w diagramie przypadków użycia.
+- Poprawnie stosuj relacje include oraz extend.
+- Twórz przypadki użycia na podstawie wymagania.md.
+- Przygotuj co najmniej dwa diagramy sekwencji
+  najważniejszych przypadków użycia.
+- Uwzględniaj scenariusze alternatywne i obsługę błędów.
+- Wyprowadzaj kandydatów na klasy i metody
+  z diagramów sekwencji.
+- Zachowuj spójność diagramów z implementacją.
+- Oddzielaj model od warstwy prezentacji JavaFX.
+- Uzasadniaj wybór wzorców projektowych.
+- Nie stosuj Singletona ani innych wzorców bez potrzeby.
+
 ## 7. Testowanie
 
-- Twórz testy jednostkowe dla logiki biznesowej.
+- Testuj jednostkowo logikę biznesową w JUnit 5. Dla każdej klasy modelu
+  przygotuj testy sprawdzające zachowania, za które ta klasa odpowiada.
 - Testuj poprawne i niepoprawne dane wejściowe.
 - Uwzględniaj przypadki brzegowe.
 - Nie usuwaj testów tylko po to, aby kompilacja zakończyła się sukcesem.
@@ -102,14 +150,15 @@ Jeżeli testów nie można uruchomić, poinformuj o tym autorów.
 
 ## 9. Git i GitHub
 
-Główna gałąź integracyjna projektu: `mini-siem`.
+Każdy autor pracuje na swoim istniejącym forku repozytorium `po2026`
+na GitHubie. Gałąź `main` służy do realizacji laboratoriów.
+Mini SIEM rozwijaj wyłącznie w katalogu `projekt/`, bezpośrednio
+na gałęzi `mini-siem`. Nie twórz osobnych gałęzi zadaniowych.
+Pull Requesty przy realizacji zadań projektowych są opcjonalne.
 
-Przykładowe gałęzie zadaniowe:
-- feature/import-logs
-- feature/detection-engine
-- feature/javafx-dashboard
-- docs/use-case-diagram
-- fix/log-parser
+Przed rozpoczęciem pracy autorzy synchronizują zmiany między forkami
+w uzgodniony sposób. Aby ograniczyć konflikty, uzgadniają również
+zmiany we współdzielonych klasach i kontraktach.
 
 Stosuj czytelne komunikaty commitów:
 - feat: nowa funkcjonalność
@@ -119,7 +168,8 @@ Stosuj czytelne komunikaty commitów:
 - refactor: refaktoryzacja
 - chore: zmiana organizacyjna lub konfiguracyjna
 
-Nie wykonuj commit, push ani merge bez polecenia użytkownika.
+Bez wyraźnego polecenia użytkownika Codex nie może tworzyć nowych
+gałęzi ani wykonywać `commit`, `push` lub `merge`.
 Nie używaj git push --force.
 
 Nie wysyłaj zmian projektowych do repozytorium prowadzącego.

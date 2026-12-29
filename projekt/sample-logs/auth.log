@@ -1,0 +1,3 @@
+2026-12-01T10:00:00Z host-a sshd[42]: Failed password for demo from 192.0.2.10 port 50000 ssh2
+2026-12-01T10:00:01.123456789Z host-a sshd[43]: Failed password for invalid user sample from 2001:db8::1 port 50001 ssh2
+2026-12-01T11:00:02+01:00 host-b sshd[44]: Accepted password for demo from 192.0.2.11 port 50002 ssh2

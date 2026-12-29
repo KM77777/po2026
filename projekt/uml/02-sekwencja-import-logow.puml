@@ -1,0 +1,196 @@
+@startuml
+title Mini SIEM – Importuj logi
+
+actor "Analityk bezpieczeństwa\nlub administrator systemu" as User
+
+box "Wątek JavaFX"
+    participant ":ImportView" as View
+    participant ":ImportController" as Controller
+    participant ":EventHistoryController" as DataView
+    participant ":DashboardController" as Dashboard
+    participant ":OpenDataViews" as OpenViews
+    participant ":OperationState" as Operation
+end box
+
+participant ":BackgroundTasks" as Task
+
+box "Wątek roboczy"
+    participant ":LogImporter" as Importer
+    participant ":LogFileReader" as Reader
+    participant ":LogSource" as Source
+    participant ":LogParser" as Parser
+    participant ":EventRepository" as Repository
+end box
+
+User -> View : selectFiles()
+activate View
+
+alt użytkownik zatwierdził co najmniej jeden plik
+    View -> Controller : startImport(files)
+    activate Controller
+    Controller -> Operation : tryAcquire(IMPORT)
+    activate Operation
+    Operation --> Controller : token operacji / stan zajęty
+    deactivate Operation
+note right of Operation : Przed przyjęciem kontroler zwalnia token w finally.\nPo przyjęciu zwalnia go wyłącznie callback.
+    alt trwa import lub analiza
+        Controller -> View : showOperationInProgress()
+    else uzyskano token operacji
+        Controller -> View : showImportStarted()
+        opt przygotowano widok i callback przechwytujący ten token
+            Controller -> Task : trySubmit(() => importer.importFiles(files),\nc => onImportFinished(operationToken, c))
+            Task --> Controller : przyjęto / odrzucono
+        end
+        alt odrzucenie lub wyjątek przed przyjęciem (także przygotowania widoku)
+            Controller -> Operation : release(operationToken)
+            Controller -> View : restoreIdleState()
+            Controller -> View : showSubmissionError()
+        end
+    end
+    deactivate Controller
+else wybór anulowany lub brak plików
+    View --> User : powrót do widoku importu
+end
+deactivate View
+
+opt przyjęto zlecenie importu
+    activate Task
+    Task -> Importer : importFiles(files)
+    activate Importer
+
+    loop dla każdego wybranego pliku
+        Importer -> Reader : open(file, fileNumber)
+        activate Reader
+        Reader --> Importer : LogSource / błąd otwarcia
+        deactivate Reader
+
+        alt otwarto źródło
+            loop do pierwszego dopasowania, końca pliku lub błędu
+                Importer -> Source : nextSampleLine()
+                Source --> Importer : wiersz próbki / koniec / błąd
+                opt pobrano wiersz
+                    loop dla kolejnych dostępnych parserów, do pierwszego dopasowania
+                        Importer -> Parser : matches(sample)
+                        activate Parser
+                        Parser --> Importer : pasuje / nie pasuje
+                        deactivate Parser
+                    end
+                end
+            end
+            alt błąd odczytu próbki
+                note right of Importer : Odnotuj problem i pomiń plik.
+            else plik zawiera dane
+                alt dopasowano parser
+                    note right of Source : Parsuj od pierwszego wiersza, łącznie z próbką.
+                    loop dopóki parser nie zgłosił końca danych ani błędu odczytu
+                        Importer -> Parser : parseAndNormalizeNext(source)
+                        activate Parser
+                        note over Importer, Parser
+                            Zwracaj wyłącznie dozwolone pola właściwe dla rodzaju zdarzenia.
+                            Usuń dane uwierzytelniające przed zwróceniem wyniku.
+                        end note
+                        Parser --> Importer : zdarzenie / błędny rekord /\nkoniec danych / błąd odczytu
+                        deactivate Parser
+
+                        alt poprawne zdarzenie
+                            Importer -> Source : lineNumber()
+                            Source --> Importer : numer wiersza od 1
+                            note right of Importer
+                                Dopisz wyłącznie bezpieczne, znormalizowane pola.
+                                Bez surowej treści i danych uwierzytelniających.
+                            end note
+                        else błędny rekord
+                            note right of Importer : Odnotuj błąd i pomiń rekord.
+                        else koniec danych lub błąd odczytu
+                            note right of Importer : Zakończ pętlę dla tego pliku.\nNie wywołuj ponownie parsera.
+                        end
+                    end
+
+                    alt osiągnięto koniec danych
+                        Importer -> Source : fileSha256()
+                        Source --> Importer : SHA-256 pliku
+                        note right of Importer : Przygotuj ImportRecord dla każdego zdarzenia.
+                    else błąd odczytu w trakcie pliku
+                        note right of Importer
+                            Odnotuj problem i odrzuć zdarzenia z pliku.
+                            Zachowaj informacje o wykrytych błędnych rekordach.
+                        end note
+                    end
+                else brak pasującego parsera
+                    note right of Importer : Odnotuj nieobsługiwany plik.
+                end
+            end
+
+            Importer -> Source : close()
+            note right of Source : LogImporter zamyka zasób także po wyjątku.
+            note right of Importer : Dołącz rekordy do partii po udanym zamknięciu źródła.
+        else błąd otwarcia
+            note right of Importer : Odnotuj problem i pomiń plik.
+        end
+    end
+
+    alt partia zawiera zdarzenia
+        Importer -> Repository : saveBatch(records)
+        activate Repository
+        note right of Repository : Pomiń powtórzenia pary (SHA-256, numer wiersza).\nZachowaj UUID wcześniej zapisanych zdarzeń.
+        Repository --> Importer : liczba zapisanych zdarzeń / błąd zapisu
+        deactivate Repository
+
+        alt zapis potwierdzony
+            note right of Importer : Uwzględnij potwierdzoną liczbę zdarzeń.
+        else zapis nie powiódł się
+            note over Importer, Repository
+                Odnotuj błąd i zero zapisanych zdarzeń.
+                Zapis partii jest atomowy. Wcześniejsza historia pozostaje dostępna.
+            end note
+        end
+    else pusta partia
+        note right of Importer : Uwzględnij zero zapisanych zdarzeń.
+    end
+
+    Importer --> Task : wynik importu / nieoczekiwany wyjątek
+    deactivate Importer
+    note over Task, Importer
+        Po nieoczekiwanym wyjątku importer zwalnia otwarte źródło.
+        Zadanie przekazuje do GUI wynik albo informację o niepowodzeniu.
+    end note
+
+    Task -> Task : enqueueOnFxThread(action)
+    note left of Task : Umieść obsługę zakończenia\nw kolejce wątku JavaFX.
+    deactivate Task
+    Task ->> Controller : onImportFinished(operationToken, completion)\n[wykonanie z kolejki wątku JavaFX]
+    activate Controller
+    Controller -> Operation : release(operationToken)
+    Controller -> View : restoreIdleState()
+    activate View
+    alt zadanie zwróciło wynik
+        opt potwierdzono zapis nowych zdarzeń
+            Controller -> Controller : refreshOpenDataViews()
+            Controller -> OpenViews : refreshAfterImport()
+            opt otwarty widok historii
+                OpenViews -> DataView : refresh()
+                note right of DataView : Błąd zlecenia lub odczytu obsłuż w tym widoku.
+            end
+            opt otwarty dashboard, również po błędzie poprzedniego widoku
+                OpenViews -> Dashboard : refresh()
+            end
+        end
+        Controller -> View : showImportSummary(result)
+        opt odnotowano co najmniej jeden błędny rekord
+            Controller -> View : showRecordErrors(recordErrors)
+            note over Controller, View : Punkt rozszerzenia „Prezentacja wyniku importu”.
+        end
+        View --> User : podsumowanie importu
+    else zadanie zakończyło się nieoczekiwanym wyjątkiem
+        Controller -> View : showImportFailure()
+        View --> User : komunikat o niepowodzeniu importu
+    end
+    note over View, Controller
+        Każdą aktualizację widoku i prezentację podsumowania obsłuż osobno.
+        Błąd jednej nie przerywa pozostałych ani nie zmienia zapisu.
+        Pokaż błąd widoku i umożliw ponowny odczyt.
+    end note
+    deactivate View
+    deactivate Controller
+end
+@enduml
