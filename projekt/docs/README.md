@@ -3,6 +3,8 @@
 
 Katalog zawiera dokumentację techniczną i projektową aplikacji.
 
+[Moduł detekcji](modul-detekcji.md) – integracja silnika, algorytmy reguł, interpretacja wyników i testy wydajnościowe.
+
 ## Planowana dokumentacja
 
 - wymagania.md – wymagania funkcjonalne i niefunkcjonalne.

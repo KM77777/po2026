@@ -67,7 +67,7 @@ opt przyjęto zlecenie analizy
         note right of Engine : Do oceny wybierz aktywne reguły domyślne.
     end
 
-    opt istnieje co najmniej jedna aktywna reguła
+    opt są aktywne reguły, ich RuleId są różne i każda ma strategię
         note right of Engine : Ustawienia są stałe dla tego uruchomienia.
         Engine -> Events : findAll()
         activate Events
@@ -77,6 +77,8 @@ opt przyjęto zlecenie analizy
 
     alt błąd odczytu konfiguracji lub zdarzeń
         note right of Engine : Zakończ analizę i wskaż niedostępne dane.
+    else powtórzony RuleId aktywnej konfiguracji lub brak strategii
+        note right of Engine : Zwróć FAILED z zerowymi licznikami bez pobierania historii.
     else brak aktywnych reguł
         note right of Engine : Zwróć informację o braku aktywnych reguł.
     else brak zapisanych zdarzeń
@@ -99,17 +101,22 @@ opt przyjęto zlecenie analizy
             end
         end
 
-        alt błąd oceny reguły
-            note right of Engine : Przerwij analizę przed zapisem alertów.
-        else brak wykryć
-            note right of Engine : Zwróć wynik bez nowych alertów.
-        else wykryto podejrzaną aktywność
-            Engine -> Engine : buildDetectionKeys(detections)
+        opt zakończono ocenę wszystkich reguł bez błędu
+            loop dla listy wyników każdej aktywnej reguły
+                Engine -> Engine : buildDetectionKeys(detections)
+            end
             note right of Engine
                 Klucz zawiera RuleId i posortowaną listę
                 unikalnych identyfikatorów powiązanych zdarzeń.
                 Policz i pomiń powtórzenia w bieżącym wyniku.
             end note
+        end
+
+        alt błąd oceny reguły
+            note right of Engine : Przerwij analizę przed zapisem alertów.
+        else brak wykryć
+            note right of Engine : Zwróć COMPLETED z zerowymi licznikami.
+        else wykryto podejrzaną aktywność
             Engine -> Alerts : findExistingKeys(keys)
             activate Alerts
             Alerts --> Engine : istniejące klucze / błąd odczytu
